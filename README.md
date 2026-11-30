@@ -68,3 +68,7 @@ Stored fields: crop, cause, village, survey number, area, language, timestamp, c
 - `app/parsers.js`: turns speech into clean values
 - `tests/parsers.test.js`
 - `Dockerfile`, `docker-compose.yml`
+
+
+https://github.com/user-attachments/assets/5dd06e33-6d88-4f6b-8213-760a1f614006
+
