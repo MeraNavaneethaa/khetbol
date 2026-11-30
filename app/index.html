@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhetBol · खेतबोल</title>
+<style>
+  :root{
+    --field:#E7EEDF; --paper:#F7FAF2; --leaf:#1F4D32; --leaf-d:#143623; --marigold:#F2A31B; --ink:#17231B; --muted:#52645A; --clay:#B03A26; --line:#C5D3BA;
+    --font: "Noto Sans Devanagari","Noto Sans Telugu","Nirmala UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--field);color:var(--ink);font-family:var(--font)}
+  body{min-height:100dvh;display:flex;justify-content:center}
+  main{width:100%;max-width:520px;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:16px 18px 20px}
+  header{display:flex;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:24px;letter-spacing:.2px;color:var(--leaf)}
+  h1 span{font-weight:400;color:var(--muted);font-size:18px;margin-left:6px}
+  .pill{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+  .pill.off{background:#F8E3DE;border-color:#E6B7AC;color:var(--clay)}
+  .progress{display:flex;flex-direction:column;gap:6px}
+  .bar{height:10px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .35s}
+  .progress p{margin:0;font-size:16px;color:var(--muted)}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+  #mic{position:relative;width:min(56vw,220px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:var(--marigold);color:var(--leaf-d);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(242,163,27,.22)}
+  #mic svg{width:42%;height:42%}
+  #mic:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid var(--leaf);outline-offset:3px}
+  #mic.speaking{background:var(--leaf);color:var(--paper);box-shadow:0 0 0 8px rgba(31,77,50,.2)}
+  #mic.listening{animation:pulse 1.3s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,163,27,.55)}100%{box-shadow:0 0 0 34px rgba(242,163,27,0)}}
+  @media (prefers-reduced-motion:reduce){#mic.listening{animation:none;box-shadow:0 0 0 18px rgba(242,163,27,.4)}.bar i{transition:none}}
+  #state{margin:0;font-size:17px;color:var(--muted);min-height:1.4em;text-align:center}
+  .say{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .say small,.heard small{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+  #caption{font-size:clamp(22px,5.4vw,28px);line-height:1.4;margin:0;min-height:2.8em}
+  .heard{padding:0 4px}
+  #transcript{font-size:20px;margin:0;min-height:1.5em;color:var(--leaf-d)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button.btn{font:inherit;font-size:18px;padding:12px 18px;border-radius:12px;border:2px solid var(--leaf);background:transparent;color:var(--leaf);cursor:pointer;min-height:48px}
+  button.btn.solid{background:var(--leaf);color:var(--paper)}
+  .chips{display:none;gap:10px}
+  .chips.on{display:flex}
+  .chips button{flex:1}
+  #banner{display:none;background:#F8E3DE;border:1px solid #E6B7AC;color:#6E2517;border-radius:12px;padding:12px 14px;font-size:17px}
+  #banner.on{display:block}
+  #toast{display:none;background:var(--leaf);color:var(--paper);border-radius:12px;padding:12px 14px;font-size:17px}
+  #toast.on{display:block}
+  .card{display:none;background:var(--paper);border:2px solid var(--leaf);border-radius:14px;padding:16px 18px}
+  .card.on{display:block}
+  .card h2{margin:0 0 8px;font-size:20px;color:var(--leaf)}
+  .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:18px}
+  .card dt{color:var(--muted)} .card dd{margin:0;font-weight:600}
+  .card .flag{margin-top:10px;color:var(--clay);font-weight:600}
+  footer{margin-top:auto;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+  .demo{display:none;flex-direction:column;gap:8px}
+  .demo.on{display:flex}
+  .demo form{display:flex;gap:8px}
+  .demo input{flex:1;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;min-width:0}
+  label.toggle{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
+  label.toggle input{width:22px;height:22px}
+  #pending{font-size:15px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>KhetBol<span>खेतबोल</span></h1>
+    <span id="net" class="pill">Online</span>
+  </header>
+
+  <section class="progress" aria-label="Progress">
+    <div class="bar"><i id="barfill"></i></div>
+    <p id="steptxt">Step 1 of 6 · Language</p>
+  </section>
+
+  <section class="stage">
+    <button id="mic" aria-label="Start or answer by voice">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.91V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.59A6 6 0 0 0 18 11.5Z"/></svg>
+    </button>
+    <p id="state" aria-live="polite">Tap to start · शुरू करने के लिए दबाइए</p>
+  </section>
+
+  <div class="chips" id="chips">
+    <button class="btn" data-lang="hi">हिंदी</button>
+    <button class="btn" data-lang="mr">मराठी</button>
+    <button class="btn" data-lang="te">తెలుగు</button>
+  </div>
+
+  <section class="say" aria-live="polite">
+    <small>App says</small>
+    <p id="caption">नमस्कार. फसल का नुकसान रिपोर्ट करने के लिए माइक दबाइए।</p>
+  </section>
+  <section class="heard">
+    <small>You said</small>
+    <p id="transcript"></p>
+  </section>
+
+  <div class="row">
+    <button class="btn" id="again">Hear again</button>
+    <button class="btn" id="restart">Start over</button>
+  </div>
+
+  <div id="banner" role="alert"></div>
+  <div id="toast" role="status"></div>
+
+  <section class="card" id="card" aria-label="Report summary">
+    <h2>Report filed</h2>
+    <dl id="summary"></dl>
+    <div class="flag" id="flag"></div>
+  </section>
+
+  <footer>
+    <div class="row">
+      <button class="btn" id="callback">Call me back</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="demoToggle"> Demo mode (type instead of speaking)</label>
+    <div class="demo" id="demo">
+      <form id="demoForm">
+        <input id="demoText" placeholder="Type what the farmer says" autocomplete="off">
+        <button class="btn solid" type="submit">Send</button>
+      </form>
+      <div class="row">
+        <button class="btn" id="simSilence" type="button">Simulate silence</button>
+        <button class="btn" id="simNoise" type="button">Simulate unclear audio</button>
+      </div>
+    </div>
+    <p id="pending"></p>
+  </footer>
+</main>
+<script src="parsers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
